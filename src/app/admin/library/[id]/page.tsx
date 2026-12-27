@@ -10,6 +10,8 @@ import {
   updateLibraryBookAdmin,
 } from "@/app/actions/library";
 
+export const instant = false;
+
 export default async function AdminLibraryDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;

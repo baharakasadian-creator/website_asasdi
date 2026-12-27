@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createArticle } from "@/app/actions/articles";
 
+export const instant = false;
+
 export const metadata = {
   title: "افزودن مقاله | مسعود. ا.ف",
 };

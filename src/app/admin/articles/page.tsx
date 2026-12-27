@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
+export const instant = false;
+
 export const metadata = {
   title: "مدیریت مقالات | مسعود. ا.ف",
 };
