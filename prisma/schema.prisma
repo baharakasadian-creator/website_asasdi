@@ -1,0 +1,294 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}
+
+enum MediaType {
+  IMAGE
+  PDF
+}
+
+enum LibrarySubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  singleton    Boolean   @default(true) @unique
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([adminId, expiresAt])
+}
+
+model Article {
+  id               String        @id @default(cuid())
+  slugFa           String?       @unique
+  titleFa          String?
+  summaryFa        String?
+  contentFa        String?
+  seoTitleFa       String?
+  seoDescriptionFa String?
+  statusFa         ContentStatus @default(DRAFT)
+  publishedAtFa    DateTime?
+  slugEn           String?       @unique
+  titleEn          String?
+  summaryEn        String?
+  contentEn        String?
+  seoTitleEn       String?
+  seoDescriptionEn String?
+  statusEn         ContentStatus @default(DRAFT)
+  publishedAtEn    DateTime?
+  featured         Boolean       @default(false)
+  coverMediaId     String?
+  coverMedia       Media?        @relation("ArticleCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  categoryId       String?
+  category         Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags             Tag[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([statusFa, publishedAtFa])
+  @@index([statusEn, publishedAtEn])
+  @@index([categoryId])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  nameFa    String
+  nameEn    String
+  articles  Article[]
+  books     Book[]
+  libraryBooks LibraryBook[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  nameFa    String
+  nameEn    String
+  articles  Article[]
+  createdAt DateTime  @default(now())
+}
+
+model Book {
+  id               String        @id @default(cuid())
+  slugFa           String?       @unique
+  titleFa          String?
+  descriptionFa    String?
+  seoTitleFa       String?
+  seoDescriptionFa String?
+  statusFa         ContentStatus @default(DRAFT)
+  publishedAtFa    DateTime?
+  slugEn           String?       @unique
+  titleEn          String?
+  descriptionEn    String?
+  seoTitleEn       String?
+  seoDescriptionEn String?
+  statusEn         ContentStatus @default(DRAFT)
+  publishedAtEn    DateTime?
+  publicationYear  Int?
+  isbn             String?
+  publisher        String?
+  downloadEnabled  Boolean       @default(false)
+  purchaseUrl      String?
+  coverMediaId     String?
+  coverMedia       Media?        @relation("BookCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  pdfMediaId       String?
+  pdfMedia         Media?        @relation("BookPdf", fields: [pdfMediaId], references: [id], onDelete: SetNull)
+  categoryId       String?
+  category         Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([statusFa, publishedAtFa])
+  @@index([statusEn, publishedAtEn])
+}
+
+model Media {
+  id              String           @id @default(cuid())
+  publicId        String           @unique
+  secureUrl       String
+  resourceType    String
+  type            MediaType
+  format          String
+  bytes           Int
+  width           Int?
+  height          Int?
+  altFa           String           @default("")
+  altEn           String           @default("")
+  createdAt       DateTime         @default(now())
+  articleCovers   Article[]        @relation("ArticleCover")
+  bookCovers      Book[]           @relation("BookCover")
+  bookPdfs        Book[]           @relation("BookPdf")
+  libraryCovers   LibraryBook[]    @relation("LibraryBookCover")
+  libraryPdfs     LibraryBook[]    @relation("LibraryBookPdf")
+  heroSettings    WebsiteSetting[] @relation("HeroMedia")
+  profileSettings WebsiteSetting[] @relation("ProfileMedia")
+  logoSettings    WebsiteSetting[] @relation("LogoMedia")
+
+  @@index([type, createdAt])
+}
+
+model ContactMessage {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  locale    String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([readAt, createdAt])
+  @@index([email, createdAt])
+}
+
+model WebsiteSetting {
+  id               String   @id @default("main")
+  siteNameFa       String   @default("مسعود. ا.ف")
+  siteNameEn       String   @default("Masoud A F")
+  authorNameFa     String   @default("مسعود. ا.ف")
+  authorNameEn     String   @default("Masoud A F")
+  biographyFa      String   @default("")
+  biographyEn      String   @default("")
+  heroTitleFa      String   @default("")
+  heroTitleEn      String   @default("")
+  heroSubtitleFa   String   @default("")
+  heroSubtitleEn   String   @default("")
+  heroMediaId      String?
+  heroMedia        Media?   @relation("HeroMedia", fields: [heroMediaId], references: [id], onDelete: SetNull)
+  profileMediaId   String?
+  profileMedia     Media?   @relation("ProfileMedia", fields: [profileMediaId], references: [id], onDelete: SetNull)
+  logoMediaId      String?
+  logoMedia        Media?   @relation("LogoMedia", fields: [logoMediaId], references: [id], onDelete: SetNull)
+  contactEmail     String?
+  socialLinks      Json     @default("{}")
+  seoDescriptionFa String   @default("")
+  seoDescriptionEn String   @default("")
+  defaultLanguage  String   @default("fa")
+  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String
+  locale         String
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@unique([email, locale])
+  @@index([unsubscribedAt, createdAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String?
+  details   Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+model AuthorUser {
+  id                 String          @id @default(cuid())
+  firstName          String
+  lastName           String
+  email              String          @unique
+  passwordHash       String
+  emailVerifiedAt    DateTime?
+  resetTokenHash     String?
+  resetTokenExpiresAt DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  sessions           AuthorSession[]
+  libraryBooks       LibraryBook[]
+
+  @@index([resetTokenHash])
+}
+
+model AuthorSession {
+  id        String     @id @default(cuid())
+  tokenHash String     @unique
+  authorId  String
+  author    AuthorUser @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+
+  @@index([authorId, expiresAt])
+}
+
+model LibraryBook {
+  id                  String                  @id @default(cuid())
+  title               String
+  authorName          String
+  description         String
+  language            String
+  categoryId          String?
+  category            Category?               @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  publicationYear     Int?
+  publisher           String?
+  isbn                String?
+  contactEmail        String
+  contactPhone        String?
+  ownershipConfirmed  Boolean                 @default(false)
+  status              LibrarySubmissionStatus @default(PENDING)
+  rejectionReason     String?
+  publishedAt         DateTime?
+  coverMediaId        String?
+  coverMedia          Media?                  @relation("LibraryBookCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  pdfMediaId          String
+  pdfMedia            Media                   @relation("LibraryBookPdf", fields: [pdfMediaId], references: [id], onDelete: Restrict)
+  authorId            String
+  author              AuthorUser              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([authorId, status])
+  @@index([language, categoryId])
+}
+
+model RateLimitEntry {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+}
+
