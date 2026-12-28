@@ -3,7 +3,7 @@ export default function Home() {
     <main className="login-wrap">
       <div className="login-card">
         <h1>Masoud. A.F</h1>
-        <p>Persian &amp; English author website - Updated</p>
+        <p>Welcome to Masoud A.F Official Website</p>
 
         <a className="button button-primary" href="/fa">
           فارسی
